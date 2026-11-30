@@ -3,7 +3,7 @@
 pragma solidity =0.8.25;
 
 import {Test, console} from "forge-std/Test.sol";
-import {DamnValuableToken} from "DamnCaluableContracts/DamnValuableToken.sol";
+import {DamnValuableToken} from "damn-vulnerable-defi-contracts/DamnValuableToken.sol";
 import {UnstoppableVault, Owned} from "../src/UnstoppableVault.sol";
 import {UnstoppableMonitor} from "../src/UnstoppableMonitor.sol";
 
