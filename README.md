@@ -43,7 +43,7 @@ forge test
 ## Challenges
 
 - [x] Unstoppable (1-unstoppable)
-- [ ] Naive Receiver (2-naive-receiver)
+- [x] Naive Receiver (2-naive-receiver)
 - [ ] Truster (3-truster)
 - [ ] Side Entrance (4-side-entrance)
 - [ ] The Rewarder (5-the-rewarder)
