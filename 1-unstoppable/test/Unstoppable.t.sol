@@ -104,7 +104,7 @@ contract UnstoppableChallenge is Test {
         console.log("totalAssetsBefore:", vault.totalAssets());
         console.log("totalSupplyBefore:", vault.totalSupply());
         if (vault.totalAssets() != vault.totalSupply()) {
-            revert("invariant broken before attack");
+            revert("vault not in expected initial state");
         }
 
         // === Phase 2: attack ===
