@@ -10,26 +10,26 @@
 
 ## TL;DR
 
-Directly transferring DVT tokens to the [UnstoppableVault](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L16) contract (assuming the player holds 10 DVT) causes an accounting desynchronization, as [UnstoppableVault](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139achttps://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L16) expects all transfers to be handled exclusively via the [deposit()](https://github.com/transmissions11/solmate/tree/97bdb2003b70382996a79a406813f76417b1cf90/src/tokens/ERC4626.sol#L46-L59) function.
-Within the [flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L105) function, [UnstoppableVault](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L16) verifies that its DVT (asset) balance matches its tDVT (share) balance. By increasing the DVT balance without a corresponding increase in the tDVT balance, this condition is violated. Consequently, any call to [flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L105)—including those initiated by [UnstoppableMonitor](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableMonitor.sol#L12) — will revert with an [InvalidBalance()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L28) error.
-This effectively blocks the [flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L105) function, which is the objective of the challenge.
+Directly transferring DVT tokens to the [UnstoppableVault](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L16-L134) contract (assuming the player holds 10 DVT) causes an accounting desynchronization, as [UnstoppableVault](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L16-L134) expects all transfers to be handled exclusively via the [deposit()](https://github.com/transmissions11/solmate/blob/97bdb2003b70382996a79a406813f76417b1cf90/src/tokens/ERC4626.sol#L46-L59) function.
+Within the [flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L104) function, [UnstoppableVault](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L16-L134) verifies that its DVT (asset) balance matches its tDVT (share) balance. By increasing the DVT balance without a corresponding increase in the tDVT balance, this condition is violated. Consequently, any call to [flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L104)—including those initiated by [UnstoppableMonitor](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableMonitor.sol#L12-L54) — will revert with an [InvalidBalance()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L28) error.
+This effectively blocks the [flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L104) function, which is the objective of the challenge.
 
 ## Vulnerability Root cause
 
-[flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L105) assumes a constant 1:1 ratio between DVT (assets) and tDVT (shares).
+[flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L104) assumes a constant 1:1 ratio between DVT (assets) and tDVT (shares).
 
-[flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L105) uses a check:
+[flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L104) uses a check:
 ```solidity
 uint256 balanceBefore = totalAssets();
 if (convertToShares(totalSupply) != balanceBefore) revert InvalidBalance();
 ```
-In turn, [convertToShares()](https://github.com/transmissions11/solmate/tree/97bdb2003b70382996a79a406813f76417b1cf90/src/tokens/ERC4626.sol#L124-L129) uses a check:
+In turn, [convertToShares()](https://github.com/transmissions11/solmate/blob/97bdb2003b70382996a79a406813f76417b1cf90/src/tokens/ERC4626.sol#L12-L544-L129) uses a check:
 ```solidity
     uint256 supply = totalSupply;
     return supply == 0 ? assets : assets.mulDivDown(supply, totalAssets());
 ```
 
-[mulDivDown()](https://github.com/transmissions11/solmate/tree/97bdb2003b70382996a79a406813f76417b1cf90/src/utils/FixedPointMathLib.sol#L36-L52) takes the arguments x = totalSupply(), y = totalSupply(), and denominator = totalAssets(), and performs a calculation that can be schematically represented as:
+[mulDivDown()](https://github.com/transmissions11/solmate/blob/97bdb2003b70382996a79a406813f76417b1cf90/src/utils/FixedPointMathLib.sol#L36-L52) takes the arguments x = totalSupply(), y = totalSupply(), and denominator = totalAssets(), and performs a calculation that can be schematically represented as:
 $\displaystyle \frac{tDVT^2}{DVT}$
 
 This then turns into a check that can be written as:
@@ -43,11 +43,11 @@ This condition can be easily violated by performing a direct transfer that bypas
 
 ## Attack
 
-1. Player sends their entire DVT balance directly to the vault (bypassing [deposit()](https://github.com/transmissions11/solmate/tree/97bdb2003b70382996a79a406813f76417b1cf90/src/tokens/ERC4626.sol#L46-L59)) using [token.transfer()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/tree/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/test/Unstoppable.t.sol#L115).
+1. Player sends their entire DVT balance directly to the vault (bypassing [deposit()](https://github.com/transmissions11/solmate/blob/97bdb2003b70382996a79a406813f76417b1cf90/src/tokens/ERC4626.sol#L46-L59)) using [token.transfer()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/test/Unstoppable.t.sol#L115).
 2. `totalAssets()` increases, `totalSupply()` stays the same.
-3. Any [flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L105) call now reverts with [InvalidBalance()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L28).
-4. [UnstoppableMonitor](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableMonitor.sol#L12) catches the revert and pauses the vault.
-5. [checkSolvedByPlayer](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/tree/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/test/Unstoppable.t.sol#L100) passes.
+3. Any [flashLoan()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L78-L104) call now reverts with [InvalidBalance()](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableVault.sol#L28).
+4. [UnstoppableMonitor](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/src/UnstoppableMonitor.sol#L12-L54) catches the revert and pauses the vault.
+5. [checkSolvedByPlayer](https://github.com/RealCatOnKeyboard/RealCatOnKeyboard-DamnVulnerableDeFi-Solutions/blob/9ae9cefffa92560b3aaefd96166eaaf3b20139ac/1-unstoppable/test/Unstoppable.t.sol#L100) passes.
 
 ## Mitigation
 
@@ -97,7 +97,7 @@ function beforeWithdraw(uint256 assets, uint256 shares) internal override nonRee
 
 ## Additional
 
-In Damn Vulnerable DeFi, Unstoppable, there is an [incorrect comment](https://github.com/theredguild/damn-vulnerable-defi/blob/64fddf9f96de2782f8868898d68673acb295119c/src/unstoppable/UnstoppableVault.sol#L85#L85)
+In Damn Vulnerable DeFi, Unstoppable, there is an [incorrect comment](https://github.com/theredguild/damn-vulnerable-defi/blob/64fddf9f96de2782f8868898d68673acb295119c/src/unstoppable/UnstoppableVault.sol#L85)
 There’s a line there:
 ```solidity
     if (convertToShares(totalSupply) != balanceBefore) revert InvalidBalance(); // enforce ERC4626 requirement
@@ -108,7 +108,8 @@ This is incorrect, for several reasons.
 **First**, the ERC4626 specification does not describe a mechanism for flash loans, nor does it recommend or mandate any checks related to them.
 **Second**, as previously noted, the mathematical comparisons are entirely equivalent.
 **Third**, the ERC4626 specification cannot, by definition, require a fixed ratio between assets and shares; the very purpose of the "shares" concept—and the reason ERC4626 was created—is precisely to allow for a variable ratio between assets and the shares representing them.
-**Fourth**, the comment claims the check "enforces ERC4626 requirement". The only ERC4626 requirement touching this area is: "convertToShares and convertToAssets MUST NOT be manipulable by direct transfer of underlying tokens to the vault." This is a requirement on the vault's design — the vault must protect the conversion functions from manipulation. The check does the opposite: it is the check itself that breaks when a direct transfer occurs. In other words, the code does not defend convertToShares from manipulation — it makes flashLoan() a victim of it. This is not "enforcing the requirement"; it is failing to satisfy it and then masking the failure with a revert that DoSes the vault. This is a **vulnerability created for the purpose of completing the challenge, and that’s fine**. But it is **NOT an ERC requirement**.
+**Fourth**, the comment claims the check "enforces ERC4626 requirement". ERC-4626 says nothing about flash loans, and — contrary to what the comment implies — it imposes no fixed assets/shares ratio. Its requirements on the conversion functions are about their behaviour, not about a ratio:
+`convertToShares`/`convertToAssets` MUST NOT include fees, MUST NOT vary depending on the caller, MUST NOT reflect slippage or other on-chain conditions, MUST round down, and MUST NOT revert except on overflow. The closest thing to a manipulability statement in the spec is the note that `preview*` methods are manipulable by altering on-chain conditions and are therefore not always safe as price oracles — which is a warning about usage, not a mandate to guard against direct transfers. The check in [flashLoan()](...) does not enforce any of this: it is the check itself that breaks on a direct transfer, i.e. it makes `flashLoan()` a victim of share-price manipulation instead of defending the conversion functions from it. This is a **vulnerability created for the purpose of completing the challenge, and that’s fine**. But it is **NOT an ERC requirement**.
 
 HOWEVER, establishing a 1:1 ratio and verifying it is **NOT** an error in itself. The error lies in labeling this as *"enforcing an ERC4626 requirement."*
 
