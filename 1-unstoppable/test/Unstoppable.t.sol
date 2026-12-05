@@ -103,9 +103,8 @@ contract UnstoppableChallenge is Test {
         // before the attack — otherwise there is nothing to break
         console.log("totalAssetsBefore:", vault.totalAssets());
         console.log("totalSupplyBefore:", vault.totalSupply());
-        if (vault.totalAssets() != vault.totalSupply()) {
-            revert("vault not in expected initial state");
-        }
+        assertEq(vault.totalAssets(), vault.totalSupply(), "vault not in expected initial state");
+        assertEq(token.balanceOf(player), INITIAL_PLAYER_TOKEN_BALANCE, "player must hold 10 DVT");
 
         // === Phase 2: attack ===
         // A direct transfer bypasses deposit(): totalAssets() reads the DVT
@@ -120,9 +119,9 @@ contract UnstoppableChallenge is Test {
         // challenge succeeds.
         console.log("totalAssetsAfter:", vault.totalAssets());
         console.log("totalSupplyAfter:", vault.totalSupply());
-        if (vault.totalAssets() == vault.totalSupply()) {
-            revert("invariant still holds - attack failed");
-        }
+        assertNotEq(vault.totalAssets(), vault.totalSupply(), "invariant still holds - attack failed");
+        assertEq(vault.totalSupply(), TOKENS_IN_VAULT, "totalSupply must not change: no shares are minted");
+        assertEq(vault.totalAssets(), TOKENS_IN_VAULT + INITIAL_PLAYER_TOKEN_BALANCE, "totalAssets must grow by the donated amount");
     }
 
     /**
